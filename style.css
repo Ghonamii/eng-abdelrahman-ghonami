@@ -1,0 +1,139 @@
+/* ===== ألوان الوضع الفاتح ===== */
+:root{--bg:#f6f7f9;--band:#eceef2;--card:#fff;--text:#14181f;--muted:#5b6472;--line:#dde0e6;--accent:#f08a00}
+/* ===== ألوان الوضع الداكن ===== */
+:root.dark{--bg:#0d1117;--band:#141922;--card:#19202b;--text:#f3f5f8;--muted:#9aa4b2;--line:#28303d;--accent:#ff9d14}
+
+/* ===== الأساسيات ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:Sora,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;transition:background .4s,color .4s;overflow-x:hidden}
+[dir=rtl] body{font-family:Cairo,sans-serif}
+a{color:inherit;text-decoration:none}
+section{padding:80px max(6vw,20px)}
+.band{background:var(--band)}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.2;font-weight:800}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:24px;line-height:1.3}
+h3{color:var(--accent);margin:8px 0 14px}
+p,dd,small{color:var(--muted)}
+.accent{color:var(--accent);font-weight:600}
+
+/* ===== شريط التقدم ===== */
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:30;width:0}
+
+/* ===== الهيدر ===== */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:14px 100px 14px 6vw;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:1.4rem;margin-inline-end:auto}
+.logo span{color:var(--accent)}
+.nav nav{display:flex;gap:22px;font-size:.9rem}
+.nav nav a:hover,.nav nav a.active{color:var(--accent)}
+.lang,.burger{background:none;border:1px solid var(--line);color:var(--text);border-radius:20px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.burger{display:none}
+
+/* ===== حبل الأباجورة ===== */
+.cord{position:fixed;top:0;right:36px;z-index:25;background:none;border:0;cursor:grab;display:flex;flex-direction:column;align-items:center;width:40px;touch-action:none;transform-origin:top;animation:sway 4s ease-in-out infinite}
+.string{width:3px;height:110px;background:repeating-linear-gradient(45deg,#a87b3f 0 3px,#d8b47a 3px 6px)}
+.knob{width:24px;height:34px;border-radius:45% 45% 50% 50%;background:radial-gradient(circle at 35% 30%,#ffd58a,#c97a05 70%);box-shadow:0 4px 14px #0005}
+.dark .knob{box-shadow:0 0 26px 8px #ff9d1466}
+.cord:active{cursor:grabbing}
+@keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+
+/* ===== القسم الرئيسي والصورة ===== */
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:30px;padding-bottom:0;min-height:90vh}
+.hero>div:first-child{align-self:center;padding-bottom:40px}
+.portrait{position:relative;justify-self:center;width:min(100%,520px)}
+.portrait img{display:block;width:100%;position:relative;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
+.ring{position:absolute;inset:6% 4% 14%;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 60px #ff9d1455,inset 0 0 60px #ff9d1433}
+.chip{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.8rem;box-shadow:0 8px 24px #0003;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px}}
+.caret{display:inline-block;width:2px;height:1em;background:currentColor;margin-inline-start:4px;vertical-align:middle;animation:blink .9s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ===== الأزرار واللينكات ===== */
+.btn{display:inline-block;margin:22px 10px 0 0;padding:12px 28px;border-radius:30px;border:1px solid var(--accent);background:var(--accent);color:#111;font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;transition:translate .2s,box-shadow .3s}
+.btn:hover{box-shadow:0 8px 28px #ff9d1466}
+.ghost{background:none;color:var(--text)}
+.social{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.social a{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.8rem}
+.social a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== الكروت والشبكات ===== */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .15s,border-color .3s}
+.card:hover{border-color:var(--accent)}
+.card h4{margin-bottom:10px}
+.card a{color:var(--accent);font-size:.85rem}
+dt{color:var(--accent);font-size:.8rem}dd{margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{background:var(--band);border-radius:6px;padding:4px 10px;font-size:.8rem}
+.soft{margin-top:28px;text-align:center}
+.shot{height:140px;border-radius:8px;margin-bottom:14px;background:linear-gradient(var(--accent),var(--accent)) 12px 14px/40% 8px no-repeat,repeating-linear-gradient(var(--line) 0 8px,transparent 8px 22px) 12px 36px/80% 90px no-repeat,var(--band)}
+
+/* ===== الخط الزمني للخبرات ===== */
+.timeline{border-inline-start:2px solid var(--line);padding-inline-start:28px}
+.timeline article{position:relative;margin-bottom:30px}
+.timeline article::before{content:"";position:absolute;inset-inline-start:-36px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+
+/* ===== الفورم والفوتر ===== */
+form{display:grid;gap:12px;justify-items:start}
+input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+form .btn{margin:0}
+footer{text-align:center;padding:24px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+
+/* ===== ظهور العناصر عند التمرير ===== */
+.js .reveal{opacity:0;translate:0 24px;transition:opacity .6s,translate .6s,transform .15s}
+.js .reveal.show{opacity:1;translate:0}
+
+/* ===== الموبايل ===== */
+@media(max-width:850px){
+  .hero,.two{grid-template-columns:1fr}
+  .burger{display:block}
+  .nav nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--card);padding:20px}
+  .nav nav.open{display:flex}
+  .cord{right:14px}.string{height:80px}
+  .nav{padding-right:70px}
+}
+/* ===== تقليل الحركة ===== */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== تدريج الألوان الأساسي للموقع ===== */
+:root{
+  --grad:-webkit-linear-gradient(90deg,#970e1d,#397764);
+  --grad:linear-gradient(90deg,#970e1d,#397764);
+  --grad-text:var(--grad);
+  --accent:#970e1d;
+}
+/* في الوضع الداكن نفتّح الألوان علشان الكلام يبقى واضح */
+:root.dark{--grad-text:linear-gradient(90deg,#f0526a,#6cccaa);--accent:#6cccaa;--bg:#0c0b0d;--band:#141316;--card:#1a191d;--line:#2f2c32}
+
+/* ===== الخلفية الحية ===== */
+#bg,.bgv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.bgv{object-fit:cover;opacity:0;transition:opacity 1s}
+.bgv.on{opacity:.18}
+.dark .bgv.on{opacity:.4}
+.band{background:color-mix(in srgb,var(--band) 72%,transparent)}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent)}
+
+/* ===== تطبيق التدريج على العناصر ===== */
+h1,h2,h3,.logo{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.logo span{color:inherit}
+h2.center{margin-inline:auto}
+.btn:not(.ghost){background:var(--grad);border-color:transparent;color:#fff}
+.btn:hover{box-shadow:0 8px 28px #970e1d55}
+.ghost{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box}
+.progress,.timeline article::before,.knob{background:var(--grad)}
+.dark .knob{box-shadow:0 0 26px 8px #39776499}
+.ring{border:3px solid transparent;background:var(--grad) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:none}
+.shot{background-color:#970e1d22}
+.pills span{border:1px solid #39776455}
+
+/* ===== أماكن العلامات حوالين الصورة ===== */
+.chips{display:contents}
+.chip{top:var(--t);animation-delay:var(--d);white-space:nowrap}
+.chip.l{left:var(--x)}
+.chip.r{right:var(--x)}
+/* على الموبايل: نفس الحركة حوالين الصورة بس بحجم أصغر */
+@media(max-width:850px){
+  .chip{font-size:.62rem;padding:3px 7px}
+  .chip.l,.chip.r{--x:-3%!important}
+}
