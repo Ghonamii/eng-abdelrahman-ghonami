@@ -147,6 +147,9 @@ h2.center{margin-inline:auto}
   .chip{font-size:.62rem;padding:3px 7px}
   .chip.l,.chip.r{--x:-3%!important}
 }
+/* صور المشاريع ورقم التليفون */
+img.shot{display:block;width:100%;object-fit:cover;object-position:top}
+.phone{font-size:1.5rem;font-weight:800;margin-top:10px}
 </style>
 </head>
 <body>
@@ -191,8 +194,8 @@ h2.center{margin-inline:auto}
     <h3><span id="typed">Web Developer</span><i class="caret"></i></h3>
     <p data-ar="مهندس برمجيات وخريج علوم حاسب، بأبني واجهات مواقع وبأدير أنظمة ERP.">Software engineer and Computer Science graduate. I build web front ends and manage ERP systems.</p>
     <a class="btn magnetic" href="#contact" data-ar="تواصل معي">Hire me</a>
-    <!-- ملف الـ CV -->
-    <a class="btn ghost magnetic" href="cv.pdf" download data-ar="تحميل السيرة الذاتية">Download CV</a>
+    <!-- زرار الاتصال: بيفتح تطبيق التليفون على طول -->
+    <a class="btn ghost magnetic" href="tel:+201009661010" data-ar="اتصل بي">Call me</a>
     <!-- اللينكات: حط لينكاتك مكان علامة # -->
     <div class="social">
       <a href="#" target="_blank" rel="noopener">GitHub</a>   <!-- لينك GitHub -->
@@ -267,11 +270,11 @@ h2.center{margin-inline:auto}
   <h2 data-ar="المشاريع">Projects</h2>
   <div class="grid">
     <!-- مشروع 1 -->
-    <article class="card tilt reveal"><div class="shot"></div><h4 data-ar="مشروع التخرج">Graduation project</h4><p data-ar="تقدير امتياز.">Graded Excellent.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
+    <article class="card tilt reveal"><img class="shot" src="VENELLY.PNG" alt="VENELLY"><h4 data-ar="VENELLY">VENELLY</h4><p data-ar="وصف قصير للمشروع.">A short project description.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
     <!-- مشروع 2 -->
-    <article class="card tilt reveal"><div class="shot"></div><h4 data-ar="اسم المشروع">Project name</h4><p data-ar="وصف قصير للمشروع.">A short project description.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
+    <article class="card tilt reveal"><img class="shot" src="Family Bakery.PNG" alt="Family Bakery"><h4 data-ar="Family Bakery">Family Bakery</h4><p data-ar="وصف قصير للمشروع.">A short project description.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
     <!-- مشروع 3 -->
-    <article class="card tilt reveal"><div class="shot"></div><h4 data-ar="اسم المشروع">Project name</h4><p data-ar="وصف قصير للمشروع.">A short project description.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
+    <article class="card tilt reveal"><img class="shot" src="CV Profile.png" alt="Project name"><h4 data-ar="اسم المشروع">Project name</h4><p data-ar="وصف قصير للمشروع.">A short project description.</p><a href="#" data-ar="عرض المشروع">View project</a></article>
   </div>
 </section>
 
@@ -280,7 +283,7 @@ h2.center{margin-inline:auto}
   <div>
     <h2 data-ar="خلينا نشتغل مع بعض">Let’s work together</h2>
     <p><a href="mailto:abdomohamedabdo4444@gmail.com">abdomohamedabdo4444@gmail.com</a></p>
-    <p><a href="tel:+201009661010" dir="ltr">01009661010</a></p>
+    <p class="phone">📞 <a href="tel:+201009661010" dir="ltr">01009661010</a></p>
   </div>
   <!-- فورم الرسائل: بيفتح برنامج الإيميل -->
   <form>
