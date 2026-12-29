@@ -169,6 +169,11 @@ img.shot{display:block;width:100%;object-fit:cover;object-position:top}
 .logo-name small{font-size:clamp(.7rem,2.4vw,1rem);letter-spacing:.2em;color:#ddd}
 #intro.named .logo-name{opacity:1;scale:1}
 .skip{position:absolute;bottom:24px;left:0;right:0;text-align:center;color:#fff8;font-size:.75rem}
+/* ===== إحصائيات الزوار والتقييم ===== */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;max-width:760px;margin:0 auto 28px;text-align:center}
+.stats .card{padding:18px 10px}
+.stats b{display:block;font-size:1.8rem;color:var(--accent);direction:ltr}
+.stats small{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -412,6 +417,12 @@ img.shot{display:block;width:100%;object-fit:cover;object-position:top}
 
 <!-- ===== قسم التقييم: بيتبعتلك على الواتساب ===== -->
 <section id="rating">
+  <div class="stats">
+    <div class="card"><b id="s-visits">—</b><small data-ar="زاروا الموقع">Visitors</small></div>
+    <div class="card"><b id="s-count">—</b><small data-ar="قيّموا الموقع">Ratings</small></div>
+    <div class="card"><b id="s-avg">—</b><small data-ar="متوسط التقييم">Average rating</small></div>
+    <div class="card"><b id="s-pct">—</b><small data-ar="نسبة التقييم">Rating score</small></div>
+  </div>
   <div class="card rate reveal">
     <h2 data-ar="قيّم تجربتك">Rate your experience</h2>
     <p data-ar="رأيك يهمني">Your feedback matters to me</p>
@@ -666,6 +677,26 @@ async function loadComments() {
   $('#rlist').replaceChildren(...snap.docs.map(doc => card(doc.data())));
 }
 
+// ===== عدد المقيّمين والمتوسط والنسبة (من كل التقييمات) =====
+async function loadRatingStats() {
+  const snap = await fs.getAggregate(fs.collection(db, 'reviews'), { total: fs.count(), avg: fs.average('stars') });
+  const { total, avg } = snap.data();
+  $('#s-count').textContent = total;
+  $('#s-avg').textContent = total ? avg.toFixed(1) + ' / 5' : '—';
+  $('#s-pct').textContent = total ? Math.round(avg / 5 * 100) + '%' : '—';
+}
+
+// ===== عداد الزوار: كل متصفح بيتحسب مرة واحدة =====
+async function countVisit() {
+  const ref = fs.doc(db, 'stats', 'visits');
+  if (!load('visited')) {
+    await fs.setDoc(ref, { count: fs.increment(1) }, { merge: true });
+    save('visited', '1');
+  }
+  const snap = await fs.getDoc(ref);
+  $('#s-visits').textContent = snap.data()?.count ?? 0;
+}
+
 // ===== نشر تعليق جديد =====
 btn.onclick = async () => {
   const name = $('#rname').value.trim(), text = $('#rtext').value.trim();
@@ -677,6 +708,7 @@ btn.onclick = async () => {
     $('#rname').value = $('#rtext').value = '';
     rating = 0; paint(0);
     msg('Thank you!', 'شكراً لتقييمك!');
+    loadRatingStats().catch(console.error);
     await loadComments();
   } catch (e) {
     console.error(e);
@@ -692,6 +724,8 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
   fs = await import(url + 'firebase-firestore-lite.js');
   db = fs.getFirestore(initializeApp(firebaseConfig));
   loadComments().catch(console.error);
+  loadRatingStats().catch(console.error);
+  countVisit().catch(console.error);
 }
 </script>
 </body>
