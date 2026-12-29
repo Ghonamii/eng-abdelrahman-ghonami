@@ -216,6 +216,9 @@ img.shot{display:block;width:100%;object-fit:cover;object-position:top}
 @media(max-width:850px){.robot{width:68px;left:2px}}
 .robot{cursor:pointer}
 .robot svg .swing{pointer-events:auto;cursor:pointer}
+/* منع أي حاجة تخرج برة عرض الشاشة (كانت بتزق حبل الدارك برة) */
+html,body{overflow-x:clip;max-width:100%}
+#home,main{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -901,7 +904,7 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     busy = true;
     sound();
     const r = bot.getBoundingClientRect();
-    const down = `40px ${Math.max(0, innerHeight - r.bottom - 10)}px`;
+    const down = `40px ${Math.max(0, Math.min(innerHeight, window.visualViewport?.height ?? innerHeight) - r.bottom - 40)}px`;
     const fall = bot.animate({ translate: ['0px 0px', down] }, { duration: 700, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' });
     await fall.finished;
     // التفكك: كل قطعة تروح ناحية على الأرض
