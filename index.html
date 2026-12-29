@@ -174,10 +174,9 @@ img.shot{display:block;width:100%;object-fit:cover;object-position:top}
 .stats .card{padding:18px 10px}
 .stats b{display:block;font-size:1.8rem;color:var(--accent);direction:ltr}
 .stats small{font-size:.8rem}
-/* ===== ضوء تحت الصباع / الماوس ===== */
-.touch-glow{position:fixed;left:0;top:0;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;pointer-events:none;z-index:50;opacity:0;transition:opacity .45s;background:radial-gradient(circle,#f0526a88 0,#397764 35%,transparent 70%);filter:blur(10px);mix-blend-mode:multiply}
-.dark .touch-glow{background:radial-gradient(circle,#f0526aaa 0,#6cccaa66 35%,transparent 70%);mix-blend-mode:screen}
-.touch-glow.on{opacity:.55}
+/* ===== ضوء تحت الصباع / الماوس: صغير وسريع ===== */
+.touch-glow{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;z-index:50;opacity:0;transition:opacity .3s;will-change:transform;background:radial-gradient(circle closest-side,#fff 0 6%,#e0274acc 18%,#97001d55 50%,transparent)}
+.touch-glow.on{opacity:.85;transition:none}
 /* ===== إضاءة ورا الصورة: نور طالع من ورا وبيخف كل ما يبعد ===== */
 .portrait{isolation:isolate}
 .portrait::before,.portrait::after{content:"";position:absolute;left:-20%;right:-20%;top:-20%;bottom:-20%;pointer-events:none;z-index:-1}
@@ -757,10 +756,10 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
   const g = document.querySelector('.touch-glow');
   let timer;
   const move = (x, y) => {
-    g.style.translate = `${x}px ${y}px`;
+    g.style.transform = `translate3d(${x}px,${y}px,0)`;
     g.classList.add('on');
     clearTimeout(timer);
-    timer = setTimeout(() => g.classList.remove('on'), 350);
+    timer = setTimeout(() => g.classList.remove('on'), 150);
   };
   const touch = e => move(e.touches[0].clientX, e.touches[0].clientY);
   addEventListener('touchstart', touch, { passive: true });
