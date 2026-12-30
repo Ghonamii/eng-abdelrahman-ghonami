@@ -611,6 +611,7 @@ const words = {
 };
 let w = 0, c = 0, step = 1;
 (function type() {
+  if (window.holdTyping) return setTimeout(type, 100);
   const word = words[lang][w % 3];
   c += step;
   $('#typed').textContent = word.slice(0, c);
@@ -877,7 +878,8 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
   const nav = document.querySelector('.nav');
   const place = () => bot.style.setProperty('--nav', nav.offsetHeight - 6 + 'px');
   place(); addEventListener('resize', place);
-  const look = (x, y) => {
+  const look = (x, y, force) => {
+    if (window.botWriting && !force) return;      // وهو بيكتب مابيبصش للماوس
     const r = head.getBoundingClientRect();
     const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
     const nx = Math.max(-1, Math.min(1, dx / 300)), ny = Math.max(-1, Math.min(1, dy / 300));
@@ -885,6 +887,7 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     head.style.transform = `translate(${nx * 6}px,${ny * 5}px) rotate(${nx * 20}deg)`;
     eyes.style.transform = `translate(${nx * 9}px,${ny * 8}px)`;
   };
+  window.botLook = (x, y) => look(x, y, true);
   addEventListener('mousemove', e => look(e.clientX, e.clientY), { passive: true });
   const touch = e => look(e.touches[0].clientX, e.touches[0].clientY);
   addEventListener('touchstart', touch, { passive: true });
@@ -1146,6 +1149,149 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     busy = false;
   };
 
+  // ===== أول ما الموقع يفتح: الروبوت يكتب الاسم والتعريف بليزر من عينيه =====
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = document.querySelector('.hero>div:first-child');
+    const hello = box.querySelector('p.accent'), name = box.querySelector('h1');
+    const title = box.querySelector('h3'), about = box.querySelector('p:not(.accent)');
+
+    // بنقسم الكلام لحروف مخفية (في العربي كلمة كلمة علشان الحروف متتفكش)
+    function split(el) {
+      const full = el.textContent, spans = [];
+      el.textContent = '';
+      full.split(/(\s+)/).forEach(part => {
+        if (!part.trim()) return el.append(part);
+        const word = document.createElement('span');
+        word.style.whiteSpace = 'nowrap';
+        (document.documentElement.lang === 'ar' ? [part] : [...part]).forEach(ch => {
+          const c = document.createElement('span');
+          c.textContent = ch; c.style.visibility = 'hidden';
+          word.append(c); spans.push(c);
+        });
+        el.append(word);
+      });
+      return { el, full, spans };
+    }
+    const parts = [split(hello), split(name), split(about)];
+    title.style.visibility = 'hidden';
+    window.holdTyping = true;
+
+    async function write() {
+      busy = true; window.botWriting = true;
+      bubble.classList.add('hide');
+      const NS = 'http://www.w3.org/2000/svg';
+      const fx = document.createElementNS(NS, 'svg'), beam = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
+      fx.setAttribute('class', 'web'); fx.style.cssText = 'z-index:30;stroke:#ff1f45;stroke-width:2;filter:drop-shadow(0 0 5px #ff1f45)';
+      dot.setAttribute('r', 4); dot.setAttribute('fill', '#fff');
+      fx.append(beam, dot); document.body.append(fx);
+      let target = () => null, on = true;
+      (function draw() {
+        if (!on) return;
+        const to = target();
+        fx.style.display = to ? '' : 'none';
+        if (to) {
+          window.botLook(...to);                                  // راسه تمشي مع الكتابة
+          beam.setAttribute('d', [...bot.querySelectorAll('.eyes circle')].map(eye => {
+            const r = eye.getBoundingClientRect();
+            return `M${r.left + r.width / 2} ${r.top + r.height / 2}L${to[0]} ${to[1]}`;
+          }).join(''));
+          dot.setAttribute('cx', to[0]); dot.setAttribute('cy', to[1]);
+        }
+        requestAnimationFrame(draw);
+      })();
+
+      const writeText = async ({ el, full, spans }, speed) => {
+        for (const c of spans) {
+          if (!c.isConnected) return;                            // اللغة اتغيرت
+          c.style.visibility = '';
+          target = () => { const r = c.getBoundingClientRect(); return [r.right, r.top + r.height / 2]; };
+          await wait(document.documentElement.lang === 'ar' ? speed * 4 : speed);
+        }
+        if (spans[0]?.isConnected) el.textContent = full;
+        target = () => null;
+      };
+
+      await writeText(parts[0], 90);
+      await writeText(parts[1], 100);
+
+      // اللقب (Web Developer) بيتكتب بنفس حركة الكتابة المتحركة
+      const typed = document.getElementById('typed'), caret = title.querySelector('.caret');
+      w = 0; c = 0; step = 1; typed.textContent = '';
+      title.style.visibility = ''; window.holdTyping = false;
+      target = () => { const r = caret.getBoundingClientRect(); return [r.left, r.top + r.height / 2]; };
+      while (step > 0) await wait(40);
+      target = () => null;
+      window.holdTyping = true;                                   // يستنى لحد ما التعريف يخلص
+      await wait(150);
+
+      await writeText(parts[2], 30);
+      window.holdTyping = false;
+      on = false; fx.remove();
+      window.botWriting = false; busy = false;
+      bubble.classList.remove('hide');
+    }
+
+    // يبدأ أول ما المقدمة تختفي
+    (function ready() {
+      if (document.getElementById('intro')) return setTimeout(ready, 100);
+      write();
+    })();
+  })();
+
+  // ===== كل 3-4 ثواني الروبوت يضرب الصورة بالليزر ويبان جزء من الروبوت اللي تحتها =====
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const photo = document.querySelector('.portrait img');
+    // أماكن على الوش والجسم (نسبة من عرض وطول الصورة)
+    const spots = [[.50,.20], [.45,.45], [.60,.52], [.36,.62], [.54,.70], [.64,.66], [.42,.78], [.55,.37]];
+    let queue = [], last;
+    function nextSpot() {
+      if (!queue.length) queue = [...spots].sort(() => Math.random() - .5);
+      if (queue[queue.length - 1] === last) queue.unshift(queue.pop());   // ميكررش نفس المكان
+      return last = queue.pop();
+    }
+    function spark(x, y) {
+      const el = document.createElement('i'), side = (Math.random() - .5) * 70;
+      el.className = 'boom';
+      el.style.cssText = `left:${x}px;top:${y}px;width:4px;height:4px;box-shadow:0 0 6px #ff7a00;`
+        + `background:${['#ffc400', '#ff7a00', '#fff'][Math.random() * 3 | 0]}`;
+      document.body.append(el);
+      el.animate([{ translate: '0 0', opacity: 1 }, { translate: `${side * .6}px -12px`, opacity: 1, offset: .25 },
+        { translate: `${side}px ${50 + Math.random() * 60}px`, opacity: 0 }],
+        { duration: 500 + Math.random() * 400, easing: 'ease-in' }).onfinish = () => el.remove();
+    }
+    function zap() {
+      if (busy || document.hidden || document.getElementById('intro')) return;
+      const [sx, sy] = nextSpot();
+      const point = () => { const r = photo.getBoundingClientRect(); return [r.left + r.width * sx, r.top + r.height * sy]; };
+      const [px, py] = point();
+      if (py < 80 || py > innerHeight - 20) return;      // الصورة مش باينة على الشاشة
+      const NS = 'http://www.w3.org/2000/svg';
+      const fx = document.createElementNS(NS, 'svg'), beam = document.createElementNS(NS, 'path');
+      fx.setAttribute('class', 'web'); fx.style.cssText = 'z-index:30;stroke:#ff1f45;stroke-width:2;filter:drop-shadow(0 0 5px #ff1f45)';
+      fx.append(beam); document.body.append(fx);
+      window.botWriting = true;                          // راسه تثبت على مكان الضرب
+      const t0 = performance.now();
+      let lastSpark = 0;
+      (function draw(t) {
+        if (busy || t - t0 > 800) { fx.remove(); window.botWriting = busy && window.botWriting; return; }
+        const to = point();
+        window.botLook(...to);
+        beam.setAttribute('d', [...bot.querySelectorAll('.eyes circle')].map(eye => {
+          const r = eye.getBoundingClientRect();
+          return `M${r.left + r.width / 2} ${r.top + r.height / 2}L${to[0]} ${to[1]}`;
+        }).join(''));
+        window.zapReveal(sx, sy);
+        if (t - lastSpark > 60) { lastSpark = t; spark(...to); spark(...to); }
+        requestAnimationFrame(draw);
+      })(t0);
+      if (audio && audio.state === 'running') tone(1800, 300, 0, .25, 'sawtooth', .03);
+    }
+    window.botZap = zap;
+    (function loop() { setTimeout(() => { zap(); loop(); }, 3000 + Math.random() * 1000); })();
+  })();
+
   svg.addEventListener('click', drop);
   bot.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), drop()));
 })();
@@ -1168,7 +1314,7 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
 
   // دايرة بحواف متموجة
   function blob(c, q, extra, now) {
-    const r = (W * .16 + extra) * q.life;
+    const r = (W * (q.size || .16) + extra) * q.life;
     c.beginPath();
     for (let a = 0; a <= 6.4; a += .2) {
       const k = r * (1 + .12 * Math.sin(a * 3 + now / 220) + .08 * Math.sin(a * 5 - now / 300));
@@ -1219,6 +1365,14 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     if (points.length > 30) points.shift();
     if (!running) { running = true; requestAnimationFrame(frame); }
   }
+  // ليزر الروبوت بيفتح جزء صغير (x و y نسبة من الصورة)
+  window.zapReveal = (x, y) => {
+    if (!skin) return;
+    points.push({ x: x * W, y: y * H, life: 1, size: .075 });
+    if (points.length > 30) points.shift();
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  };
+
   box.addEventListener('pointermove', move);
   box.addEventListener('pointerdown', move);
   const release = () => hold = null;               // الماوس خرج أو الصباع اترفع
