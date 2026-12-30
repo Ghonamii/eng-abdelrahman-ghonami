@@ -231,6 +231,10 @@ html,body{overflow-x:clip;max-width:100%}
 .portrait{touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .portrait img{-webkit-user-drag:none}
 .reveal-cv{position:absolute;pointer-events:none;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
+/* ===== شيل المربع اللي بيظهر حوالين الروبوت عند اللمس ===== */
+.robot,.robot *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.robot:focus:not(:focus-visible),.robot *:focus:not(:focus-visible){outline:none}
+.robot svg,.robot svg *{outline:none}
 </style>
 </head>
 <body>
@@ -383,7 +387,7 @@ html,body{overflow-x:clip;max-width:100%}
 <section id="home" class="hero">
   <div>
     <p class="accent" data-ar="أهلاً، أنا">Hello, I’m</p>
-    <h1 data-ar="عبدالرحمن غنيمي">Abdelrahman Ghonami</h1>
+    <h1 data-ar="عبدالرحمن غنامي">Abdelrahman Ghonami</h1>
     <!-- النص المتحرك: الكلمات بتتغير من script.js -->
     <h3><span id="typed">Web Developer</span><i class="caret"></i></h3>
     <p data-ar="مهندس برمجيات وخريج علوم حاسب، بأبني واجهات مواقع وبأدير أنظمة ERP.">Software engineer and Computer Science graduate. I build web front ends and manage ERP systems.</p>
