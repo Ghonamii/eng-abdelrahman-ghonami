@@ -282,6 +282,21 @@ html,body{overflow-x:clip;max-width:100%}
 /* ===== آخر الحبل: شمس في النهار وقمر في الليل ===== */
 .knob{width:40px;height:40px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20stroke%3D%22%23ffb300%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%202v5M20%2033v5M2%2020h5M33%2020h5M7.3%207.3l3.5%203.5M29.2%2029.2l3.5%203.5M32.7%207.3l-3.5%203.5M10.8%2029.2l-3.5%203.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%229.5%22%20fill%3D%22%23ffc928%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 8px #ffb300b3)}
 .dark .knob{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M25%204a16.5%2016.5%200%201%200%2011%2025A14%2014%200%200%201%2025%204z%22%20fill%3D%22%23e8ecff%22%20stroke%3D%22%23aab4e8%22%20stroke-width%3D%221.5%22/%3E%3Cg%20fill%3D%22%23c3caf0%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2219%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2229%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2212%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 10px #aab4e8cc)}
+/* ===== إضاءة تحت المربعات بنفس لون الكلام وبتزيد مع الماوس ===== */
+.card,#contact form,.js .card.reveal{transition:opacity .6s,translate .6s,transform .15s,box-shadow .35s,border-color .35s}
+.card,.dark .card,#contact form,.dark #contact form{
+ border-bottom-color:color-mix(in srgb,currentColor 100%,transparent);
+ box-shadow:0 12px 26px -8px color-mix(in srgb,currentColor 55%,transparent),0 4px 10px -2px color-mix(in srgb,currentColor 50%,transparent),
+  inset 0 -3px 8px color-mix(in srgb,currentColor 35%,transparent),inset 1.5px 1.5px 2px #ffffff80;
+}
+.card:hover,.dark .card:hover,#contact form:hover,.dark #contact form:hover,.card:active,#contact form:focus-within{
+ border-color:color-mix(in srgb,currentColor 100%,transparent);
+ box-shadow:0 20px 48px -6px color-mix(in srgb,currentColor 90%,transparent),0 6px 20px 0 color-mix(in srgb,currentColor 80%,transparent),0 0 22px color-mix(in srgb,currentColor 40%,transparent),
+  inset 0 -5px 14px color-mix(in srgb,currentColor 60%,transparent),inset 1.5px 1.5px 2px #ffffff99;
+}
+/* الفورم كمان يغير لون إضاءته */
+#contact form{animation:textColors 10s linear infinite}
+.dark #contact form{animation-name:textColorsDark}
 </style>
 </head>
 <body>
