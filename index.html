@@ -254,9 +254,9 @@ html,body{overflow-x:clip;max-width:100%}
 .card .pills span{color:inherit;background:#ffffff59;border:1px solid color-mix(in srgb,currentColor 45%,transparent);box-shadow:0 0 10px color-mix(in srgb,currentColor 25%,transparent)}
 .dark .card .pills span{background:#ffffff14}
 /* ألوان غامقة في الوضع الفاتح علشان تتقري */
-@keyframes textColors{0%,100%{color:#970e1d}20%{color:#6d28d9}40%{color:#1d4ed8}60%{color:#0f766e}80%{color:#be185d}}
+@keyframes textColors{0%,100%{color:#800020;--glow:#800020}50%{color:#6b3f22;--glow:#7b4a24}}
 /* وألوان فاتحة في الوضع الداكن */
-@keyframes textColorsDark{0%,100%{color:#ff7a8f}20%{color:#c4a1ff}40%{color:#7cc4ff}60%{color:#6cf0c2}80%{color:#ffd166}}
+@keyframes textColorsDark{0%,100%{color:#e58fa0;--glow:#a3123a}50%{color:#d2a679;--glow:#8b5a2b}}
 /* ===== زجاج صافي بحواف لامعة: أي تغيير في الخلفية بيبان من خلاله ===== */
 .card,.dark .card,#contact form{
  background:linear-gradient(135deg,#ffffff1f,#ffffff05 40%,#ffffff05 70%,#ffffff17);
@@ -282,21 +282,26 @@ html,body{overflow-x:clip;max-width:100%}
 /* ===== آخر الحبل: شمس في النهار وقمر في الليل ===== */
 .knob{width:40px;height:40px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20stroke%3D%22%23ffb300%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%202v5M20%2033v5M2%2020h5M33%2020h5M7.3%207.3l3.5%203.5M29.2%2029.2l3.5%203.5M32.7%207.3l-3.5%203.5M10.8%2029.2l-3.5%203.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%229.5%22%20fill%3D%22%23ffc928%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 8px #ffb300b3)}
 .dark .knob{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M25%204a16.5%2016.5%200%201%200%2011%2025A14%2014%200%200%201%2025%204z%22%20fill%3D%22%23e8ecff%22%20stroke%3D%22%23aab4e8%22%20stroke-width%3D%221.5%22/%3E%3Cg%20fill%3D%22%23c3caf0%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2219%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2229%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2212%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 10px #aab4e8cc)}
+@property --glow{syntax:"<color>";inherits:false;initial-value:#800020}
 /* ===== إضاءة تحت المربعات بنفس لون الكلام وبتزيد مع الماوس ===== */
 .card,#contact form,.js .card.reveal{transition:opacity .6s,translate .6s,transform .15s,box-shadow .35s,border-color .35s}
 .card,.dark .card,#contact form,.dark #contact form{
- border-bottom-color:color-mix(in srgb,currentColor 100%,transparent);
- box-shadow:0 12px 26px -8px color-mix(in srgb,currentColor 55%,transparent),0 4px 10px -2px color-mix(in srgb,currentColor 50%,transparent),
-  inset 0 -3px 8px color-mix(in srgb,currentColor 35%,transparent),inset 1.5px 1.5px 2px #ffffff80;
+ border-bottom-color:color-mix(in srgb,var(--glow) 100%,transparent);
+ box-shadow:0 12px 26px -8px color-mix(in srgb,var(--glow) 55%,transparent),0 4px 10px -2px color-mix(in srgb,var(--glow) 50%,transparent),
+  inset 0 -3px 8px color-mix(in srgb,var(--glow) 35%,transparent),inset 1.5px 1.5px 2px #ffffff80;
 }
 .card:hover,.dark .card:hover,#contact form:hover,.dark #contact form:hover,.card:active,#contact form:focus-within{
- border-color:color-mix(in srgb,currentColor 100%,transparent);
- box-shadow:0 20px 48px -6px color-mix(in srgb,currentColor 90%,transparent),0 6px 20px 0 color-mix(in srgb,currentColor 80%,transparent),0 0 22px color-mix(in srgb,currentColor 40%,transparent),
-  inset 0 -5px 14px color-mix(in srgb,currentColor 60%,transparent),inset 1.5px 1.5px 2px #ffffff99;
+ border-color:color-mix(in srgb,var(--glow) 100%,transparent);
+ box-shadow:0 20px 48px -6px color-mix(in srgb,var(--glow) 90%,transparent),0 6px 20px 0 color-mix(in srgb,var(--glow) 80%,transparent),0 0 22px color-mix(in srgb,var(--glow) 40%,transparent),
+  inset 0 -5px 14px color-mix(in srgb,var(--glow) 60%,transparent),inset 1.5px 1.5px 2px #ffffff99;
 }
 /* الفورم كمان يغير لون إضاءته */
 #contact form{animation:textColors 10s linear infinite}
 .dark #contact form{animation-name:textColorsDark}
+.robot .bubble.point{left:auto;right:0;top:auto;bottom:103%;border-radius:14px 14px 3px 14px;max-width:190px;text-align:center}
+.robot .bubble.rtl{direction:rtl;font-family:Cairo,sans-serif;font-size:.8rem}
+@keyframes starPulse{50%{scale:1.45;color:#f5b301;filter:drop-shadow(0 0 10px #f5b301)}}
+.stars button.hint{animation:starPulse .8s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -1374,6 +1379,101 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     }
     window.botZap = zap;
     (function loop() { setTimeout(() => { zap(); loop(); }, 3000 + Math.random() * 1000); })();
+  })();
+
+  // ===== عند التقييم: الروبوت ينزل يشاور على النجمة الخامسة =====
+  (() => {
+    const stars = document.querySelector('.stars'), star = stars.querySelectorAll('button')[4];
+    const NS = 'http://www.w3.org/2000/svg';
+    // الإيد اللي بيشاور بيها (ناحية الشمال)
+    const arm = document.createElementNS(NS, 'g');
+    arm.innerHTML = '<path d="M62 132 L30 146 L-4 132" fill="none" stroke="#24262d" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<g fill="url(#metal)" stroke="#9096a3" stroke-width="1.5"><circle cx="30" cy="146" r="11"/><circle cx="-4" cy="132" r="12"/>'
+      + '<rect x="-34" y="126" width="28" height="11" rx="5.5"/></g>';
+    // إيده الشمال الأصلية بتختفي وقت المشاورة
+    const rest = [...swing.querySelectorAll(':scope > g:first-child > path, circle[cx="30"][cy="66"], rect[x="30"][y="0"]')];
+    const pose = on => {
+      rest.forEach(el => el.style.visibility = on ? 'hidden' : '');
+      on ? swing.insertBefore(arm, swing.querySelector('.head')) : arm.remove();
+    };
+    const texts = {
+      en: ['Wait! ✋', "Don't forget to rate me and leave your comment! ⭐"],
+      ar: ['استنى! ✋', 'متنساش تقيّمني وتسيب تعليقك! ⭐']
+    };
+    function talk(text, ar) {
+      bubble.textContent = text;
+      bubble.classList.toggle('rtl', ar);
+      bubble.classList.remove('hide', 'danger');
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[✋⭐]/g, ''));
+      u.lang = ar ? 'ar-EG' : 'en-US'; u.pitch = .6; u.rate = .95;
+      const v = synth.getVoices().find(v => v.lang.startsWith(ar ? 'ar' : 'en'));
+      if (v) u.voice = v;
+      voice = u;
+      setTimeout(() => synth.speak(u), 100);
+    }
+    addEventListener('pointerdown', unlock, { once: true });   // المتصفح لازمه لمسة قبل الصوت
+
+    let armed = true, seen = false;
+    async function visit() {
+      if (!seen || !armed) return;
+      if (busy || window.botWriting || document.getElementById('intro')) return setTimeout(visit, 500);
+      armed = false; busy = true;
+      const ar = document.documentElement.lang === 'ar';
+      const [first, second] = texts[ar ? 'ar' : 'en'];
+      const home = bot.getBoundingClientRect(), k = home.width / 200;
+      talk(first, ar);
+      await wait(900);
+
+      let p = 0, going = 1, done = false, clicked = false;
+      const stop = () => clicked = true;
+      stars.addEventListener('click', stop);
+      const to = () => {
+        const r = star.getBoundingClientRect();
+        const x = Math.min(innerWidth - home.width - 2, r.right + 6 + 34 * k);
+        const y = Math.max(home.top, Math.min(innerHeight - home.height, r.top + r.height / 2 - 132 * k));
+        return [x - home.left, y - home.top];
+      };
+      // بيتابع مكان النجمة طول الوقت حتى لو الصفحة بتتحرك
+      let last = performance.now();
+      (function follow(t) {
+        if (done) return;
+        p = Math.max(0, Math.min(1, p + going * Math.min(t - last, 60) / 900)); last = t;
+        const e = p * p * (3 - 2 * p), [dx, dy] = to();
+        bot.style.translate = `${dx * e}px ${dy * e}px`;
+        requestAnimationFrame(follow);
+      })(last);
+      const cut = thread(() => { const r = bot.getBoundingClientRect(); return [r.left + r.width / 2, 8]; });
+      bubble.classList.add('hide');
+      while (p < 1) await wait(60);
+
+      pose(true);
+      bubble.classList.add('point');
+      talk(second, ar);
+      star.classList.add('hint');
+      window.botWriting = true;
+      const r = star.getBoundingClientRect();
+      window.botLook(r.left, r.top + r.height / 2);
+      for (let n = 0; n < 60 && seen && !clicked; n++) await wait(100);   // يفضل 6 ثواني
+
+      star.classList.remove('hint');
+      stars.removeEventListener('click', stop);
+      bubble.classList.add('hide');
+      bubble.classList.remove('point', 'rtl');
+      pose(false);
+      window.botWriting = false;
+      going = -1;
+      while (p > 0) await wait(60);
+      done = true; cut();
+      bot.style.translate = '';
+      busy = false;
+    }
+    new IntersectionObserver(([x]) => {
+      seen = x.isIntersecting;
+      if (seen) visit(); else armed = true;                    // يكررها لما ترجع للقسم تاني
+    }, { threshold: 1, rootMargin: '-70px 0px -40px 0px' }).observe(stars);
   })();
 
   svg.addEventListener('click', drop);
