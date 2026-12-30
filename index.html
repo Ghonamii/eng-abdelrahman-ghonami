@@ -235,6 +235,53 @@ html,body{overflow-x:clip;max-width:100%}
 .robot,.robot *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .robot:focus:not(:focus-visible),.robot *:focus:not(:focus-visible){outline:none}
 .robot svg,.robot svg *{outline:none}
+/* ===== كروت زجاجية بكلام منور بيغير ألوانه ===== */
+.card{
+ background:linear-gradient(135deg,#970e1d14,#ffffff73 45%,#39776426);
+ border:1px solid #ffffffd9;border-radius:18px;
+ -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+ box-shadow:0 10px 32px #1f26432b,inset 0 1px 0 #fff,inset 0 0 0 1px #6cccaa33;
+ animation:textColors 10s linear infinite;
+}
+.dark .card{
+ background:linear-gradient(135deg,#ffffff1f,#ffffff08);
+ border-color:#ffffff2e;
+ box-shadow:0 10px 32px #0008,inset 0 1px 0 #ffffff40;
+ animation-name:textColorsDark;
+}
+.card :is(h4,dt,dd,p,small,b,a,li){color:inherit;text-shadow:0 0 10px color-mix(in srgb,currentColor 45%,transparent)}
+.card :is(h4,dt,b){font-weight:700}
+.card .pills span{color:inherit;background:#ffffff59;border:1px solid color-mix(in srgb,currentColor 45%,transparent);box-shadow:0 0 10px color-mix(in srgb,currentColor 25%,transparent)}
+.dark .card .pills span{background:#ffffff14}
+/* ألوان غامقة في الوضع الفاتح علشان تتقري */
+@keyframes textColors{0%,100%{color:#970e1d}20%{color:#6d28d9}40%{color:#1d4ed8}60%{color:#0f766e}80%{color:#be185d}}
+/* وألوان فاتحة في الوضع الداكن */
+@keyframes textColorsDark{0%,100%{color:#ff7a8f}20%{color:#c4a1ff}40%{color:#7cc4ff}60%{color:#6cf0c2}80%{color:#ffd166}}
+/* ===== زجاج صافي بحواف لامعة: أي تغيير في الخلفية بيبان من خلاله ===== */
+.card,.dark .card,#contact form{
+ background:linear-gradient(135deg,#ffffff1f,#ffffff05 40%,#ffffff05 70%,#ffffff17);
+ border:1px solid #ffffffcc;border-radius:26px;
+ -webkit-backdrop-filter:blur(3px) saturate(180%) brightness(1.03);backdrop-filter:blur(3px) saturate(180%) brightness(1.03);
+ box-shadow:0 10px 26px #00000024,
+  inset 2px 2px 3px #ffffffe6,inset -2px -2px 3px #ffffffb3,
+  inset 0 0 18px #ffffff66,inset 0 -6px 14px #0000000f;
+}
+.dark .card,.dark #contact form{
+ background:linear-gradient(135deg,#ffffff14,#ffffff03 40%,#ffffff03 70%,#ffffff0d);
+ border-color:#ffffff47;
+ box-shadow:0 10px 28px #0007,
+  inset 1.5px 1.5px 2px #ffffff80,inset -1.5px -1.5px 2px #ffffff4d,
+  inset 0 0 18px #ffffff1a;
+}
+.card .pills span,.dark .card .pills span{background:#ffffff14}
+#contact form{padding:32px 24px}
+/* خانات بخط من تحت بس */
+#contact input,#contact textarea,.rate input,.rate textarea{background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 40%,transparent);border-radius:0;color:var(--text);padding:12px 4px}
+#contact input:focus,#contact textarea:focus,.rate input:focus,.rate textarea:focus{outline:0;border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+#contact form .btn,.rate .btn{width:100%;margin-top:12px;border-radius:8px}
+/* ===== آخر الحبل: شمس في النهار وقمر في الليل ===== */
+.knob{width:40px;height:40px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20stroke%3D%22%23ffb300%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%202v5M20%2033v5M2%2020h5M33%2020h5M7.3%207.3l3.5%203.5M29.2%2029.2l3.5%203.5M32.7%207.3l-3.5%203.5M10.8%2029.2l-3.5%203.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%229.5%22%20fill%3D%22%23ffc928%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%221.5%22/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 8px #ffb300b3)}
+.dark .knob{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M25%204a16.5%2016.5%200%201%200%2011%2025A14%2014%200%200%201%2025%204z%22%20fill%3D%22%23e8ecff%22%20stroke%3D%22%23aab4e8%22%20stroke-width%3D%221.5%22/%3E%3Cg%20fill%3D%22%23c3caf0%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2219%22%20r%3D%222.6%22/%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2229%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2212%22%20r%3D%221.5%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 10px #aab4e8cc)}
 </style>
 </head>
 <body>
@@ -581,7 +628,8 @@ cord.addEventListener('pointercancel', release);
 // الضغطة العادية (أو Enter من الكيبورد) بتقلب الوضع برضه
 cord.addEventListener('click', () => {
   if (pulled > 5) { pulled = 0; return; }
-  askRobot();
+  if (window.robotShoot) window.robotShoot(toggleTheme);
+  else { pullString(); toggleTheme(); }
 });
 
 // ===== تغيير اللغة (عربي / إنجليزي) =====
@@ -1101,6 +1149,27 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     return () => { on = false; web.remove(); };
   }
 
+  // ضغطة على الحبل: يضرب شبكته من مكانه ويقلب الوضع
+  window.robotShoot = async toggle => {
+    if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches) { pullString(); toggle(); return; }
+    busy = true;
+    unlock();
+    const hidden = bubble.classList.contains('hide');
+    bubble.classList.add('hide');
+    const knob = document.querySelector('.knob');
+    const knobAt = () => { const k = knob.getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height / 2]; };
+    window.botLook(...knobAt());
+    const cut = thread(knobAt);
+    await wait(300);
+    pullString();
+    await wait(150);
+    toggle();
+    await wait(450);
+    cut();
+    bubble.classList.toggle('hide', hidden);
+    busy = false;
+  };
+
   window.robotPull = async toggle => {
     if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches) { pullString(); toggle(); return; }
     busy = true;
@@ -1189,7 +1258,7 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
       (function draw() {
         if (!on) return;
         const to = target();
-        fx.style.display = to ? '' : 'none';
+        fx.style.display = to && to[1] > 80 && to[1] < innerHeight ? '' : 'none';
         if (to) {
           window.botLook(...to);                                  // راسه تمشي مع الكتابة
           beam.setAttribute('d', [...bot.querySelectorAll('.eyes circle')].map(eye => {
