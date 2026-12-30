@@ -549,6 +549,14 @@ function toggleTheme() {
   ));
 }
 
+const pullString = () => string.animate({ height: [string.offsetHeight + 'px', string.offsetHeight + 40 + 'px', string.offsetHeight + 'px'] }, 350);
+
+// الروبوت هو اللي يروح يشد الحبل (ولو مشغول بيقلب على طول)
+function askRobot() {
+  if (window.robotPull) window.robotPull(toggleTheme);
+  else { pullString(); toggleTheme(); }
+}
+
 // ===== سحب الحبل =====
 let startY = null, pulled = 0, base = 0;
 cord.addEventListener('pointerdown', e => {
@@ -566,15 +574,14 @@ function release() {
   // ارتداد الحبل زي الزنبرك
   string.animate([{ height: base + pulled + 'px' }, { height: base - 15 + 'px' }, { height: base + 8 + 'px' }, { height: base + 'px' }], 500);
   string.style.height = '';
-  if (pulled > 30) toggleTheme();
+  if (pulled > 30) askRobot();
 }
 cord.addEventListener('pointerup', release);
 cord.addEventListener('pointercancel', release);
 // الضغطة العادية (أو Enter من الكيبورد) بتقلب الوضع برضه
 cord.addEventListener('click', () => {
   if (pulled > 5) { pulled = 0; return; }
-  string.animate({ height: [string.offsetHeight + 'px', string.offsetHeight + 40 + 'px', string.offsetHeight + 'px'] }, 350);
-  toggleTheme();
+  askRobot();
 });
 
 // ===== تغيير اللغة (عربي / إنجليزي) =====
@@ -1061,6 +1068,84 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     say(++stage);
     busy = false;
   }
+  // ===== الروبوت يتشعلق بخيطه لحد الحبل ويشده =====
+  // خيط من إيد الروبوت لنقطة معينة، بيتحرك معاه طول الحركة
+  function thread(target, hands = [.78]) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const web = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'path');
+    web.setAttribute('class', 'web'); web.style.zIndex = 26;   // فوق الحبل علشان الشبكة تبان
+    web.append(line); document.body.append(web);
+    const t0 = performance.now();
+    let on = true;
+    (function draw(t) {
+      if (!on) return;
+      const r = bot.getBoundingClientRect(), [x, y] = target();
+      const hy = r.top + r.width * .05;
+      const k = Math.max(0, Math.min(1, (t - t0) / 220));      // الخيط بيطير الأول
+      let d = hands.map(h => {
+        const hx = r.left + r.width * h;
+        return `M${hx} ${hy}L${hx + (x - hx) * k} ${hy + (y - hy) * k}`;
+      }).join('');
+      if (k === 1) for (let i = 0; i < 8; i++) {               // الشبكة في آخر الخيط
+        const a = i * Math.PI / 4, b = a + Math.PI / 4;
+        d += `M${x} ${y}l${Math.cos(a) * 16} ${Math.sin(a) * 16}`
+           + `M${x + Math.cos(a) * 11} ${y + Math.sin(a) * 11}L${x + Math.cos(b) * 11} ${y + Math.sin(b) * 11}`;
+      }
+      line.setAttribute('d', d);
+      requestAnimationFrame(draw);
+    })(t0);
+    if (audio) tone(2200, 500, 0, .22, 'sawtooth', .06);       // صوت رمي الخيط
+    return () => { on = false; web.remove(); };
+  }
+
+  window.robotPull = async toggle => {
+    if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches) { pullString(); toggle(); return; }
+    busy = true;
+    unlock();
+    const hidden = bubble.classList.contains('hide');
+    bubble.classList.add('hide');
+    const knob = document.querySelector('.knob');
+    const knobAt = () => { const k = knob.getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height / 2]; };
+    const home = bot.getBoundingClientRect();
+    // مكانه الجديد: تحت مقبض الحبل بالظبط وفي النص
+    const k = knob.getBoundingClientRect();
+    const dx = k.left + k.width / 2 - home.width / 2 - home.left;
+    const dy = k.bottom + 34 - home.top;
+    const under = `${dx}px ${dy}px`;
+    const go = async (from, to, ms) => {                        // مرجحة زي سبايدر مان
+      const a = bot.animate([{ translate: from }, { translate: `${dx / 2}px ${dy / 2 + 70}px` }, { translate: to }],
+        { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+      await a.finished;
+      bot.style.translate = to; a.cancel();
+    };
+    const anchor = () => [home.left + home.width / 2 + dx / 2, 8];
+
+    // 1) يرمي خيط على الشريط من فوق ويتمرجح لحد تحت الحبل
+    let cut = thread(anchor);
+    await wait(260);
+    await go('0px 0px', under, 1000);
+    cut();
+    // 2) يمسك المقبض بإيديه الاتنين ويشده لتحت
+    cut = thread(knobAt, [.21, .78]);
+    await wait(350);
+    const tug = { duration: 800, easing: 'ease-in-out' }, len = string.offsetHeight;
+    string.animate({ height: [`${len}px`, `${len + 45}px`, `${len}px`] }, tug);
+    const pull = bot.animate({ translate: [under, `${dx}px ${dy + 45}px`, under] }, tug);
+    await wait(400);
+    toggle();                                                   // وهو في آخر الشدة
+    await pull.finished;
+    await wait(300);
+    cut();
+    // 3) يرجع مكانه
+    cut = thread(anchor);
+    await wait(260);
+    await go(under, '0px 0px', 1000);
+    cut();
+    bot.style.translate = '';
+    bubble.classList.toggle('hide', hidden);
+    busy = false;
+  };
+
   svg.addEventListener('click', drop);
   bot.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), drop()));
 })();
