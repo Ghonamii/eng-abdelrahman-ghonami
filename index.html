@@ -335,6 +335,27 @@ html,body{overflow-x:clip;max-width:100%}
 .walker .r3{inset:3%;animation:wspin 7s linear infinite;background:radial-gradient(circle at 50% 0,#f0526a 0 4px,transparent 5px),radial-gradient(circle at 100% 50%,#397764 0 4px,transparent 5px),radial-gradient(circle at 14% 85%,#f0526a 0 3px,transparent 4px)}
 .portrait.away img,.portrait.away .reveal-cv{visibility:hidden}
 @keyframes wspin{to{rotate:360deg}}
+/* ===== تحسين الأداء ===== */
+.walker{width:440px;transform-origin:0 0;contain:layout style}
+.walker i{will-change:transform}
+/* الضبابية الخفيفة كانت أتقل حاجة ومش باينة تقريباً */
+.card,.dark .card,#contact form,.chip,:root:not(.dark) .chip{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* تغيير لون الكلام على خطوات بدل كل فريم */
+.card,#contact form{animation-timing-function:steps(20)}
+.portrait::before,.portrait::after{will-change:transform,opacity}
+/* الأقسام اللي برّه الشاشة حركتها بتقف مؤقتاً */
+.off,.off *,.off::before,.off::after,.off *::before,.off *::after{animation-play-state:paused!important}
+/* ===== المهارات: ترتيب ولوجوهات ===== */
+#skills .grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+@media(max-width:1100px){#skills .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#skills .grid{grid-template-columns:1fr}}
+#skills .card h4{padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+#skills .pills{flex-direction:column;flex-wrap:nowrap;gap:10px}
+#skills .pills span{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;transition:translate .2s}
+#skills .pills span:hover{translate:4px 0}
+[dir=rtl] #skills .pills span:hover{translate:-4px 0}
+/* اللوجو بياخد نفس لون وشفافية الكلام */
+.skill-ic{flex:0 0 22px;width:22px;height:22px;background:currentColor;opacity:.9;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -764,7 +785,7 @@ const canvas = $('#bg'), ctx = canvas.getContext('2d');
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W, H;
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const d = 1;                                    // دقة أخف للخلفية
   W = innerWidth; H = innerHeight;
   canvas.width = W * d; canvas.height = H * d;
   ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -772,7 +793,12 @@ function resize() {
 addEventListener('resize', () => { resize(); if (still) draw(0); });
 resize();
 
+let lastDraw = 0, lastScroll = -1e9;
+addEventListener('scroll', () => lastScroll = performance.now(), { passive: true });
 function draw(time) {
+  // 30 مرة في الثانية، وبتستنى أثناء السكرول
+  if (time && !still && (time - lastDraw < 32 || time - lastScroll < 150)) return requestAnimationFrame(draw);
+  lastDraw = time;
   const t = time / 1000, dark = root.classList.contains('dark');
   ctx.clearRect(0, 0, W, H);
   const g = ctx.createLinearGradient(0, 0, W, 0);
@@ -1647,8 +1673,11 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     ].map((s, i, a) => (i && (s[0] = Math.max(s[0], a[i - 1][0] + 1)), s));
   }
 
+  let cache, cachedAt = 0;
   function target() {
-    const list = stops();
+    // المحطات بتتحسب كل نص ثانية بدل كل فريم
+    if (!cache || performance.now() - cachedAt > 500) { cache = stops(); cachedAt = performance.now(); }
+    const list = cache;
     let i = 0;
     while (i < list.length - 2 && scrollY > list[i + 1][0]) i++;
     const a = list[i], b = list[i + 1];
@@ -1670,9 +1699,8 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     const moving = want.some((v, k) => Math.abs(v - cur[k]) > .5);
     const tilt = Math.max(-10, Math.min(10, (want[0] - cur[0]) * .05));   // ميل وهو ماشي
     me.style.display = active || moving ? 'block' : 'none';
-    me.style.width = cur[2] + 'px';
     me.style.opacity = cur[3];
-    me.style.transform = `translate(${cur[0]}px,${cur[1]}px) rotate(${tilt}deg)`;
+    me.style.transform = `translate(${cur[0]}px,${cur[1]}px) rotate(${tilt}deg) scale(${cur[2] / 440})`;
     const glow = clamp(scrollY / 250);
     me.querySelectorAll('i').forEach(el => el.style.opacity = glow);
     box.classList.toggle('away', active || moving);
@@ -1689,8 +1717,59 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     if (!cur) { const r = src.getBoundingClientRect(); cur = [r.left, r.top, r.width, 1]; }
     go();
   }, { passive: true });
-  addEventListener('resize', () => { cur = null; go(); });
+  addEventListener('resize', () => { cur = cache = null; go(); });
   go();
+})();
+</script>
+<script>
+// ===== وقّف حركة أي قسم مش ظاهر على الشاشة =====
+(() => {
+  const io = new IntersectionObserver(list => list.forEach(x => x.target.classList.toggle('off', !x.isIntersecting)), { rootMargin: '150px' });
+  document.querySelectorAll('section').forEach(el => io.observe(el));
+})();
+</script>
+<script>
+// ===== لوجو كل مهارة =====
+(() => {
+  const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/';
+  // أيقونات عامة مرسومة بالكود (للحاجات اللي ملهاش لوجو، وكاحتياطي)
+  const draw = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`);
+  const code = draw('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>');
+  const db = draw('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>');
+  const sys = draw('<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>');
+  const net = draw('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>');
+  const term = draw('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3M12 15h6"/>');
+  const img = draw('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>');
+  const cert = draw('<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 8 5-3 5 3-2-8"/>');
+  const erp = draw('<path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/>');
+
+  // اسم المهارة: [رابط اللوجو، الأيقونة الاحتياطية]
+  const ICONS = {
+    'HTML5': [D + 'html5/html5-plain.svg', code],
+    'CSS3': [D + 'css3/css3-plain.svg', code],
+    'JavaScript': [D + 'javascript/javascript-plain.svg', code],
+    'Dart': [D + 'dart/dart-plain.svg', code],
+    'Flutter': [D + 'flutter/flutter-plain.svg', code],
+    'MySQL (basic)': [D + 'mysql/mysql-original.svg', db],
+    'Database fundamentals': [null, db],
+    'System design': [null, sys],
+    'CCNA (basic)': ['https://cdn.jsdelivr.net/npm/simple-icons@11.0.0/icons/cisco.svg', net],
+    'Windows CMD': [D + 'windows8/windows8-original.svg', term],
+    'Photoshop': [D + 'photoshop/photoshop-plain.svg', img],
+    'ICDL': [null, cert],
+    'ERP': [null, erp]
+  };
+  document.querySelectorAll('#skills .pills span').forEach(pill => {
+    const [logo, backup] = ICONS[pill.textContent.trim()] || [null, code];
+    const icon = document.createElement('i');
+    icon.className = 'skill-ic';
+    const set = url => icon.style.setProperty('--ic', `url("${url}")`);
+    set(backup);
+    pill.prepend(icon);
+    if (!logo) return;
+    // لو اللوجو اتحمّل استخدمه، ولو لأ تفضل الأيقونة الاحتياطية
+    fetch(logo).then(r => r.ok && set(logo)).catch(() => {});
+  });
 })();
 </script>
 </body>
