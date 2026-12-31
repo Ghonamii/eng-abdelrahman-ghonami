@@ -835,7 +835,7 @@ let rating = 0;
 const stars = $$('.stars button');
 const paint = n => stars.forEach((s, i) => s.classList.toggle('on', i < n));
 stars.forEach((s, i) => {
-  s.onclick = () => { rating = i + 1; paint(rating); $('#rmsg').textContent = ''; };
+  s.onclick = () => { rating = i + 1; paint(rating); $('#rmsg').textContent = ''; window.botRate?.(rating); };
   s.onmouseenter = () => paint(i + 1);
   s.onmouseleave = () => paint(rating);
 });
@@ -1533,6 +1533,159 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
       seen = x.isIntersecting;
       if (seen) visit(); else armed = true;                    // يكررها لما ترجع للقسم تاني
     }, { threshold: 1, rootMargin: '-70px 0px -40px 0px' }).observe(stars);
+  })();
+
+  // ===== رد فعل الروبوت على التقييم: 5 نجوم يفرح، نجمة واحدة يغمى عليه =====
+  (() => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const head = swing.querySelector('.head'), eyes = head.querySelector('.eyes');
+    const make = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
+    const limb = () => make('path', { fill: 'none', stroke: '#3a3d47', 'stroke-width': 16, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    const rightArm = [...swing.querySelectorAll(':scope > g:first-child > g, circle[cx="170"][cy="66"], rect[x="144"][y="0"]')];
+    const leftArm = [...swing.querySelectorAll(':scope > g:first-child > path, circle[cx="30"][cy="66"], rect[x="30"][y="0"]')];
+    const show = (list, on) => list.forEach(el => el.style.visibility = on ? '' : 'hidden');
+    const tween = (ms, step) => new Promise(done => {
+      const t0 = performance.now();
+      (function run(t) {
+        const k = Math.max(0, Math.min(1, (t - t0) / ms));
+        step(k * k * (3 - 2 * k));
+        k < 1 ? requestAnimationFrame(run) : done();
+      })(t0);
+    });
+    const mix = (a, b, k) => a + (b - a) * k;
+    const note = (from, to, at, len, type, vol) => { if (audio) tone(from, to, at, len, type, vol); };
+    function tell(en, ar) {
+      const isAr = document.documentElement.lang === 'ar';
+      bubble.textContent = isAr ? ar : en;
+      bubble.classList.toggle('rtl', isAr);
+      bubble.classList.remove('hide', 'danger', 'point');
+    }
+
+    async function happy() {
+      tell('Yay! I love you! 🤩', 'ياااه! بحبك! 🤩');
+      [523, 659, 784, 1047].forEach((f, i) => note(f, f, i * .12, .18, 'triangle', .18));
+      await bot.animate({ translate: ['0 0', '0 -12px', '0 0', '0 -8px', '0 0'] }, { duration: 700 }).finished;
+
+      // إيده اليمين تمسك دماغه وتشيلها
+      const arm = limb(), hand = make('circle', { r: 12, fill: 'url(#metal)', stroke: '#9096a3', 'stroke-width': 1.5 });
+      show(rightArm, false);
+      swing.append(arm, hand);
+      const reach = (x, y) => {
+        arm.setAttribute('d', `M138 132 Q${Math.max(170, x + 30)} ${(132 + y) / 2 + 14} ${x} ${y}`);
+        hand.setAttribute('cx', x); hand.setAttribute('cy', y);
+      };
+      await tween(450, k => reach(mix(170, 138, k), mix(16, 82, k)));
+      note(500, 900, 0, .15, 'square', .08);
+      await tween(550, k => {
+        const x = mix(138, 214, k), y = mix(82, 62, k);
+        reach(x, y);
+        head.style.translate = `${x - 138}px ${y - 82}px`;
+      });
+
+      // الدماغ تتحول لقلب
+      const heart = make('path', { d: 'M0 30C-52 -4 -34 -40 -10 -28Q-3 -24 0 -15Q3 -24 10 -28C34 -40 52 -4 0 30Z', fill: '#e0183f', stroke: '#ff9aad', 'stroke-width': 2 });
+      const holder = make('g', { transform: 'translate(176 66)' });
+      holder.append(heart);
+      swing.insertBefore(holder, arm);
+      head.style.visibility = 'hidden';
+      note(600, 1400, 0, .3, 'sine', .2);
+      await heart.animate([{ scale: .2 }, { scale: 1.35, offset: .6 }, { scale: 1 }], { duration: 500 }).finished;
+      await wait(350);
+
+      // يرمي القلب ناحية الشخص
+      await tween(200, k => { reach(mix(214, 232, k), mix(62, 40, k)); holder.setAttribute('transform', `translate(${mix(176, 196, k)} ${mix(66, 40, k)})`); });
+      const b = heart.getBoundingClientRect();
+      const fly = document.createElement('i');
+      fly.textContent = '❤️';
+      fly.style.cssText = `position:fixed;left:${b.left + b.width / 2}px;top:${b.top + b.height / 2}px;translate:-50% -50%;font:normal 40px/1 sans-serif;z-index:90;pointer-events:none`;
+      document.body.append(fly);
+      holder.remove();
+      note(300, 1600, 0, .6, 'sine', .15);
+      const throwArm = tween(200, k => reach(mix(232, 190, k), mix(40, 100, k)));
+      const dx = innerWidth / 2 - (b.left + b.width / 2), dy = innerHeight / 2 - (b.top + b.height / 2);
+      await fly.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * .5}px,${dy * .5 - 90}px) scale(2.2)`, opacity: 1, offset: .4 },
+        { transform: `translate(${dx}px,${dy}px) scale(5)`, opacity: 1, offset: .8 },
+        { transform: `translate(${dx}px,${dy}px) scale(8)`, opacity: 0 }
+      ], { duration: 1500, easing: 'ease-out', fill: 'forwards' }).finished;
+      fly.remove();
+      await throwArm;
+
+      // دماغ جديدة تطلع مكانها
+      head.style.translate = '';
+      head.style.visibility = '';
+      head.style.transformOrigin = '100px 108px';
+      note(400, 800, 0, .2, 'triangle', .15);
+      await head.animate([{ scale: 0 }, { scale: 1.15, offset: .7 }, { scale: 1 }], { duration: 450 }).finished;
+      await tween(350, k => reach(mix(190, 170, k), mix(100, 16, k)));
+      arm.remove(); hand.remove();
+      show(rightArm, true);
+    }
+
+    async function sad() {
+      tell('Only one star?... 😢', 'نجمة واحدة بس؟... 😢');
+      [392, 370, 349, 262].forEach((f, i) => note(f, f * .93, i * .32, i === 3 ? .7 : .3, 'sawtooth', .07));
+      const droop = head.animate([{ translate: '0 0', rotate: '0deg' }, { translate: '0 12px', rotate: '14deg' }], { duration: 800, fill: 'forwards' });
+      eyes.style.opacity = .35;
+      await wait(1400);
+
+      // يغمى عليه: عينه × × ويقع على جنبه
+      const cross = make('path', { d: 'M81 73l12 12m0-12l-12 12M107 73l12 12m0-12l-12 12', stroke: '#ff3355', 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' });
+      head.append(cross);
+      eyes.style.visibility = 'hidden';
+      const l = limb(), r2 = limb();
+      l.setAttribute('d', 'M62 132Q34 150 36 190');
+      r2.setAttribute('d', 'M138 132Q166 150 164 190');
+      show(leftArm, false); show(rightArm, false);
+      swing.append(l, r2);
+      bubble.classList.add('hide');                 // مفيش كلام وهو مغمى عليه
+      const box = bot.getBoundingClientRect();
+      const floor = Math.min(innerHeight, window.visualViewport?.height ?? innerHeight);
+      const down = `40px ${Math.max(0, floor - box.bottom - 20)}px`;
+      const fall = bot.animate([{ translate: '0px 0px', rotate: '0deg' }, { translate: down, rotate: '-90deg' }],
+        { duration: 800, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' });
+      await fall.finished;
+      note(130, 40, 0, .4, 'sine', .5);
+      await wait(2200);
+
+      // يفوق ويطلع تاني
+      cross.remove(); droop.cancel();
+      eyes.style.visibility = ''; eyes.style.opacity = '';
+      await bot.animate([{ translate: down, rotate: '-90deg' }, { translate: down, rotate: '0deg' }], { duration: 600, fill: 'forwards' }).finished;
+      l.remove(); r2.remove();
+      tell('...huh? 😵', '...إيه اللي حصل؟ 😵');
+      show(leftArm, true); show(rightArm, true);
+      bot.style.translate = down;
+      bot.getAnimations().forEach(a => a.cancel());
+      const climbing = climb(down);
+      await wait(450);
+      bot.style.translate = '';
+      await climbing;
+    }
+
+    let pending = 0, waiting = false;
+    window.botRate = async n => {
+      unlock();
+      pending = n;                                   // آخر اختيار هو اللي بيتنفذ
+      if (waiting) return;
+      waiting = true;
+      while (busy || window.botWriting) await wait(100);
+      waiting = false;
+      if ((pending !== 1 && pending !== 5) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      busy = true; window.botWriting = true;
+      head.style.transform = ''; eyes.style.transform = '';
+      try { await (pending === 5 ? happy() : sad()); }
+      finally {
+        bubble.classList.add('hide');
+        bubble.classList.remove('rtl');
+        busy = false; window.botWriting = false;
+      }
+    };
   })();
 
   svg.addEventListener('click', drop);
