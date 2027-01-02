@@ -1800,6 +1800,13 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
   let cur, running = false;
 
   // ===== محطات الحركة: [مكان السكرول، x، y، العرض، الشفافية] =====
+  // ===== إمتى الصورة تبدأ تتحرك =====
+  const DELAY = .45;   // كل ما تكبر الرقم، الصورة تتأخر أكتر (0 لحد .8)
+  function startAt() {
+    const r = src.getBoundingClientRect();
+    return Math.max(4, r.top + scrollY - 90 + r.height * DELAY);   // بعد ما الصورة تتشاف
+  }
+
   function stops() {
     const W = document.documentElement.clientWidth, H = innerHeight, mobile = W < 850;
     const rtl = document.documentElement.dir === 'rtl';
@@ -1811,10 +1818,10 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
       const w = Math.min(440, H * .72, W * .34);
       return [side(right, w), H - w, w, 1];
     };
-    const r = src.getBoundingClientRect();
+    const r = src.getBoundingClientRect(), s0 = startAt();
     return [
-      [0, r.left, r.top + scrollY, r.width, 1],
-      [top('about') - 120, ...corner(true)],
+      [s0, r.left, r.top + scrollY - s0, r.width, 1],
+      [Math.max(top('about') - 120, s0 + 350), ...corner(true)],
       [top('skills') - 120, ...corner(true)],
       [top('experience') - 100, ...big(true)],              // جنب الخبرات
       [top('experience') + 80, ...big(true)],
@@ -1844,8 +1851,11 @@ if (!firebaseConfig.apiKey.startsWith('PASTE')) {
     // النعومة محسوبة بالوقت علشان تبقى نفس السرعة على أي جهاز
     const ease = 1 - Math.exp(-Math.min(now - (last || now - 16), 200) / 110);
     last = now;
-    const want = target();
-    const active = scrollY > 4;
+    const active = scrollY > startAt();
+    // قبل نقطة البداية: مكانها هو مكان الصورة الأصلية
+    const r = src.getBoundingClientRect();
+    const want = active ? target() : [r.left, r.top, r.width, 1];
+    if (!active && !box.classList.contains('away')) cur = want;
     cur ??= want;
     // بيقرّب من مكانه بالتدريج مش مرة واحدة
     cur = cur.map((v, k) => lerp(v, want[k], ease));
